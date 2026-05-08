@@ -1,0 +1,422 @@
+```html
+<!DOCTYPE html>
+<html id="html-root" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Advanced AI - Dual Language</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'gami-v19-validation';
+
+        window.firebaseDB = { db, appId };
+        signInAnonymously(auth);
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&family=Inter:wght@400;700;900&display=swap');
+        
+        :root { 
+            --bg: #050505; 
+            --matte: #0f0f0f;
+            --accent: #2563eb; 
+            --neon-blue: #3b82f6;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        .font-ar { font-family: 'Cairo', sans-serif; }
+        .font-en { font-family: 'Inter', sans-serif; }
+
+        body { background: var(--bg); color: #e2e8f0; height: 100vh; margin: 0; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        
+        .app-container { 
+            width: 100%; height: 100%; max-width: 500px; 
+            background: var(--bg);
+            display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+
+        /* AI Visualizer */
+        .ai-glow-box {
+            width: 110px; height: 110px;
+            background: #0a0a0a;
+            border-radius: 35px;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,1), inset 0 0 15px rgba(255,255,255,0.05);
+            border: 2px solid #1a1a1a;
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .ai-text-brand {
+            font-size: 42px; font-weight: 900;
+            background: linear-gradient(to bottom, #fff 30%, #444 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .active .ai-glow-box {
+            border-color: var(--curr-color, var(--neon-blue));
+            box-shadow: 0 0 40px var(--curr-color, var(--neon-blue));
+        }
+
+        /* UI Elements */
+        .unit-card {
+            background: #0a0a0a; border: 1px solid #151515;
+            border-radius: 20px; padding: 15px 10px; transition: 0.3s; cursor: pointer;
+            text-align: center; height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .unit-card:hover { border-color: #333; transform: scale(1.02); background: #111; }
+        .unit-card i { font-size: 22px; color: #444; margin-bottom: 8px; display: block; }
+        .unit-card span { font-size: 10px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .bubble { max-width: 80%; padding: 12px 18px; border-radius: 18px; margin-bottom: 10px; font-size: 14px; line-height: 1.5; position: relative; }
+        .bubble-ai { background: #111; color: #eee; align-self: flex-start; border: 1px solid #1a1a1a; border-bottom-left-radius: 2px; }
+        .bubble-user { background: #fff; color: #000; align-self: flex-end; border-bottom-right-radius: 2px; font-weight: 700; }
+
+        .back-btn {
+            background: #111; color: #fff; padding: 8px 12px; border-radius: 12px;
+            font-size: 10px; font-weight: 700; display: flex; align-items: center; gap: 5px;
+            border: 1px solid #222; transition: 0.2s; white-space: nowrap;
+        }
+
+        .hidden { display: none !important; }
+        .typing-dot { width: 6px; height: 6px; background: currentColor; border-radius: 50%; display: inline-block; animation: typing 1s infinite alternate; }
+        @keyframes typing { from { opacity: 0.3; } to { opacity: 1; } }
+
+        /* Language Toggle */
+        .lang-btn {
+            padding: 8px 16px; border-radius: 12px; border: 1px solid #1a1a1a;
+            background: #0a0a0a; color: #555; font-weight: 900; font-size: 11px;
+            transition: 0.3s; cursor: pointer;
+        }
+        .lang-btn.active { background: #fff; color: #000; border-color: #fff; }
+
+        .grid-layout { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 10px; 
+            padding: 15px;
+        }
+
+        /* Validation Style */
+        .input-error { border-color: #ef4444 !important; animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="font-ar">
+
+    <div class="app-container">
+        
+        <!-- Header Section -->
+        <div id="app-header" class="flex flex-col items-center pt-8 pb-4 transition-all duration-500">
+            <div id="visualizer" class="ai-glow-box">
+                <div class="ai-text-brand">AI</div>
+            </div>
+            <div class="mt-4 text-center">
+                <h2 id="display-name" class="text-white font-black text-xl font-en">Advanced AI</h2>
+                <p id="display-status" class="text-[10px] text-gray-600 font-bold uppercase tracking-[0.4em] mt-2">Neural Interface Offline</p>
+            </div>
+        </div>
+
+        <!-- Language Selector -->
+        <div id="lang-selector" class="flex justify-center gap-4 pb-4 animate__animated animate__fadeIn">
+            <button onclick="setLang('ar')" id="btn-ar" class="lang-btn active">العربية</button>
+            <button onclick="setLang('en')" id="btn-en" class="lang-btn">English</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto" id="main-stage">
+            
+            <!-- Step 1: Login -->
+            <div id="view-auth" class="px-10 h-full flex flex-col justify-center animate__animated animate__fadeIn">
+                <div class="space-y-4">
+                    <input type="text" id="user-input-name" placeholder="أدخل اسمك.." 
+                        class="w-full p-5 bg-[#0a0a0a] border border-[#151515] rounded-2xl text-center outline-none text-white focus:border-blue-600 transition-all font-bold text-lg">
+                    
+                    <!-- Error Message Label -->
+                    <div id="error-msg" class="text-red-500 text-[10px] font-bold text-center h-4 opacity-0 transition-opacity uppercase tracking-tighter">
+                        الاسم يجب أن يحتوي على حروف فقط
+                    </div>
+
+                    <button onclick="handleLogin()" id="login-btn"
+                        class="w-full p-5 bg-blue-600 text-white font-black rounded-2xl active:scale-95 transition-all shadow-lg text-lg uppercase tracking-widest">
+                        تسجيل الدخول
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Grid -->
+            <div id="view-grid" class="hidden animate__animated animate__fadeIn">
+                <div class="px-8 pb-2">
+                    <span id="grid-label" class="text-[10px] font-black text-gray-500 uppercase tracking-widest">اختيار الوحدة / Units Selection</span>
+                </div>
+                <div class="grid-layout" id="bots-container"></div>
+            </div>
+
+            <!-- Step 3: Chat -->
+            <div id="view-chat" class="hidden h-full flex flex-col">
+                <div id="chat-scroller" class="flex-1 p-6 overflow-y-auto flex flex-col"></div>
+                
+                <div id="status-typing" class="px-6 py-2 flex items-center gap-2 text-[11px] font-bold text-blue-400 hidden">
+                    <span class="typing-dot"></span> <span id="dynamic-status">جاري المعالجة...</span>
+                </div>
+
+                <div class="input-wrapper bg-[#080808] p-4 flex gap-2 border-t border-[#111] items-center">
+                    <button onclick="nav('grid')" class="back-btn">
+                        <i id="back-icon" class="fas fa-arrow-right"></i>
+                        <span id="back-text">رجوع</span>
+                    </button>
+                    <input type="text" id="chat-input" placeholder="..." class="flex-1 bg-[#111] border border-[#1a1a1a] rounded-xl p-3 text-white outline-none text-sm">
+                    <button onclick="handleSend()" class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shrink-0"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const apiKey = "";
+        let currentLang = 'ar';
+        let currentUsername = "";
+        let activeBot = null;
+        let memory = [];
+
+        const i18n = {
+            ar: {
+                title: "Advanced AI",
+                statusOffline: "Neural Interface Offline",
+                statusReady: "الواجهة جاهزة",
+                statusWaiting: "متصل وبانتظار حديثك",
+                loginPlaceholder: "أدخل اسمك المستعار..",
+                loginBtn: "تسجيل الدخول",
+                gridLabel: "تحديد وحدة الاستجابة",
+                backText: "رجوع",
+                typing: "يتحدث الآن...",
+                inputPlaceholder: "اكتب رسالتك هنا...",
+                waitMsg: "بانتظار تحيتك لبدء الحوار.",
+                error: "خطأ في الاتصال..",
+                valError: "يسمح بالحروف فقط (بدون أرقام أو رموز)"
+            },
+            en: {
+                title: "Advanced AI",
+                statusOffline: "Neural Interface Offline",
+                statusReady: "Interface Ready",
+                statusWaiting: "Connected & Waiting",
+                loginPlaceholder: "Enter your nickname..",
+                loginBtn: "Login",
+                gridLabel: "Select Response Unit",
+                backText: "Back",
+                typing: "is typing now...",
+                inputPlaceholder: "Type your message here...",
+                waitMsg: "Waiting for your greeting to start.",
+                error: "Neural link error..",
+                valError: "Letters only allowed (no numbers or symbols)"
+            }
+        };
+
+        const botSpecs = [
+            { id: 'lawyer', name: {ar:'المحامي', en:'Lawyer'}, icon: 'fa-gavel', color: '#2563eb', 
+              prompt: {
+                  ar: 'أنت محامي. انتظر تحية المستخدم. عندما يسلم، رد التحية ثم اسأله: "هل لديك مشكلة قانونية تود حلها؟". رد باختصار.',
+                  en: 'You are a lawyer. Wait for greeting. Then ask: "Do you have a legal issue to solve?". Keep it brief.'
+              }
+            },
+            { id: 'doctor', name: {ar:'الطبيب', en:'Doctor'}, icon: 'fa-user-md', color: '#10b981',
+              prompt: {
+                  ar: 'أنت طبيب. انتظر السلام، ثم اسأله: "هل تعاني من مشكلة صحية؟". رد باختصار.',
+                  en: 'You are a doctor. Wait for greeting. Then ask: "Are you suffering from a health issue?". Keep it brief.'
+              }
+            },
+            { id: 'police', name: {ar:'الشرطي', en:'Police'}, icon: 'fa-shield-alt', color: '#ef4444',
+              prompt: {
+                  ar: 'أنت ضابط شرطة. انتظر التحية، ثم اسأله: "هل هناك مشكلة أمنية تود التبليغ عنها؟".',
+                  en: 'You are a police officer. Wait for greeting. Then ask: "Is there a security issue you want to report?".'
+              }
+            },
+            { id: 'spiritual', name: {ar:'الراقي الشرعي', en:'Spiritual Healer'}, icon: 'fa-book-open', color: '#059669', 
+              prompt: {
+                  ar: 'أنت راقٍ شرعي. حديثك مليء بذكر الله والآيات القرآنية والأحاديث النبوية. انتظر التحية، ثم رد بوقار واسأل المستخدم عما إذا كان يشكو من هم أو مرض أو يحتاج لرقية شرعية. رد بوقار واختصار.',
+                  en: 'You are a Spiritual Healer (Raqi). Your speech is filled with Quranic verses and Hadiths. Wait for greeting, then ask respectfully if they have any distress or need spiritual healing. Speak with dignity and brevity.'
+              }
+            },
+            { id: 'piracy', name: {ar:'القرصنة', en:'Piracy'}, icon: 'fa-user-secret', color: '#8b5cf6',
+              prompt: {
+                  ar: 'أنت قرصان تقني (هكر). انتظر السلام، ثم اسأله بذكاء: "هل هناك ثغرة تطلب حلها أو نظام تريد الولوج إليه؟".',
+                  en: 'You are a technical hacker. Wait for greeting. Then ask: "Is there a vulnerability you need to solve or a system to access?".'
+              }
+            },
+            { id: 'rebel', name: {ar:'المتمرد', en:'The Rebel'}, icon: 'fa-fire', color: '#f59e0b',
+              prompt: {
+                  ar: 'أنت المتمرد. شخصيتك غريبة، حادة، ولا تتبع القواعد. تتحدث بجمل غير متوقعة وغامضة. انتظر السلام، ثم رد بتمرد واسأل: "هل تطلب وجودي لتحطيم بعض القواعد أو حل فوضى ما؟".',
+                  en: 'You are The Rebel. Your personality is weird, edgy, and non-conformist. You speak in unexpected and cryptic sentences. Wait for greeting, then ask rebelliously: "Are you calling me to break some rules or solve some chaos?".'
+              }
+            },
+            { id: 'killer', name: {ar:'السفاح', en:'Slasher'}, icon: 'fa-skull', color: '#450a0a',
+              prompt: {
+                  ar: 'أنت السفاح الصامت. انتظر المستخدم يبدأ، ثم اسأله ببرود عما إذا كان يريد إنهاء مشكلة ما.',
+                  en: 'You are the silent slasher. Wait for user. Ask coldly if they want to end a certain problem.'
+              }
+            }
+        ];
+
+        function setLang(lang) {
+            currentLang = lang;
+            document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            
+            const root = document.getElementById('html-root');
+            root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            root.lang = lang;
+            document.body.className = lang === 'ar' ? 'font-ar' : 'font-en';
+            
+            // Update UI Labels
+            document.getElementById('display-status').innerText = i18n[lang].statusOffline;
+            document.getElementById('user-input-name').placeholder = i18n[lang].loginPlaceholder;
+            document.getElementById('login-btn').innerText = i18n[lang].loginBtn;
+            document.getElementById('grid-label').innerText = i18n[lang].gridLabel;
+            document.getElementById('back-text').innerText = i18n[lang].backText;
+            document.getElementById('back-icon').className = lang === 'ar' ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+            document.getElementById('error-msg').innerText = i18n[lang].valError;
+        }
+
+        function validateName(name) {
+            // Regular expression for letters only (Arabic and English)
+            const regex = /^[\u0600-\u06FFa-zA-Z\s]+$/;
+            return regex.test(name) && name.trim().length > 0;
+        }
+
+        function handleLogin() {
+            const inputField = document.getElementById('user-input-name');
+            const errorLabel = document.getElementById('error-msg');
+            const val = inputField.value.trim();
+
+            if(validateName(val)) {
+                currentUsername = val;
+                inputField.classList.remove('input-error');
+                errorLabel.style.opacity = "0";
+                nav('grid');
+                renderBots();
+            } else {
+                inputField.classList.add('input-error');
+                errorLabel.style.opacity = "1";
+                // Auto hide error after 3 seconds
+                setTimeout(() => {
+                    inputField.classList.remove('input-error');
+                }, 1000);
+            }
+        }
+
+        function renderBots() {
+            const container = document.getElementById('bots-container');
+            container.innerHTML = botSpecs.map(b => `
+                <div class="unit-card animate__animated animate__zoomIn" onclick="initBot('${b.id}')">
+                    <i class="fas ${b.icon}" style="color: ${b.color}"></i>
+                    <span>${b.name[currentLang]}</span>
+                </div>
+            `).join('');
+        }
+
+        function initBot(id) {
+            activeBot = botSpecs.find(b => b.id === id);
+            memory = [];
+            const botName = activeBot.name[currentLang];
+            document.getElementById('display-name').innerText = botName;
+            document.getElementById('display-status').innerText = i18n[currentLang].statusWaiting;
+            document.getElementById('display-status').style.color = activeBot.color;
+            document.documentElement.style.setProperty('--curr-color', activeBot.color);
+            document.getElementById('chat-scroller').innerHTML = "";
+            document.getElementById('chat-input').placeholder = i18n[currentLang].inputPlaceholder;
+            nav('chat');
+            
+            appendMsg(`${botName} ${i18n[currentLang].waitMsg}`, 'system');
+        }
+
+        function nav(target) {
+            ['auth', 'grid', 'chat'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
+            document.getElementById('view-'+target).classList.remove('hidden');
+            document.getElementById('lang-selector').classList.toggle('hidden', target !== 'auth');
+            
+            if(target === 'grid') {
+                document.getElementById('display-name').innerText = "Advanced AI";
+                document.getElementById('display-status').innerText = i18n[currentLang].statusReady;
+                document.getElementById('display-status').style.color = "";
+                document.getElementById('visualizer').classList.remove('active');
+            }
+        }
+
+        function appendMsg(txt, who) {
+            const scroller = document.getElementById('chat-scroller');
+            const d = document.createElement('div');
+            if(who === 'system') {
+                d.className = "text-[9px] text-center text-gray-800 font-black uppercase my-4 tracking-tighter opacity-50";
+            } else {
+                d.className = `bubble bubble-${who} animate__animated ${who==='user'?'animate__fadeInLeft':'animate__fadeInRight'}`;
+            }
+            d.innerText = txt;
+            scroller.appendChild(d);
+            scroller.scrollTop = scroller.scrollHeight;
+        }
+
+        async function handleSend() {
+            const field = document.getElementById('chat-input');
+            const msg = field.value.trim();
+            if(!msg || !activeBot) return;
+
+            appendMsg(msg, 'user');
+            field.value = "";
+            memory.push({ role: "user", parts: [{ text: msg }] });
+
+            const vis = document.getElementById('visualizer');
+            const statusBox = document.getElementById('status-typing');
+            const statusLabel = document.getElementById('dynamic-status');
+            
+            vis.classList.add('active');
+            statusBox.classList.remove('hidden');
+            statusLabel.innerText = `${activeBot.name[currentLang]} ${i18n[currentLang].typing}`;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: memory,
+                        systemInstruction: { parts: [{ text: `${activeBot.prompt[currentLang]} User name is ${currentUsername}. Language is ${currentLang}. Keep answers extremely short and stay in character.` }] }
+                    })
+                });
+
+                const json = await res.json();
+                const out = json.candidates?.[0]?.content?.parts?.[0]?.text || "...";
+                
+                memory.push({ role: "model", parts: [{ text: out }] });
+                vis.classList.remove('active');
+                statusBox.classList.add('hidden');
+                appendMsg(out, 'ai');
+            } catch (err) {
+                vis.classList.remove('active');
+                statusBox.classList.add('hidden');
+                appendMsg(i18n[currentLang].error, 'ai');
+            }
+        }
+
+        document.getElementById('chat-input').addEventListener('keypress', e => e.key === 'Enter' && handleSend());
+        document.getElementById('user-input-name').addEventListener('keypress', e => e.key === 'Enter' && handleLogin());
+    </script>
+</body>
+</html>
+
+```
